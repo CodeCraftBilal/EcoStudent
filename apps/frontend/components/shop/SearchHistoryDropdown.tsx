@@ -9,7 +9,7 @@ interface SearchHistoryDropdownProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   onSelectSearch: (query: string) => void;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
 }
 
 type SearchHistoryItem = {
