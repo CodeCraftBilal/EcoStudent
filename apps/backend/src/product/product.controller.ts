@@ -20,6 +20,7 @@ import multer from 'multer';
 import { UploadService } from 'src/upload/upload.service';
 import { useGCS } from 'src/upload/constants/constants';
 import { Public } from 'src/auth/decorators/public.decorator';
+import { Roles } from 'src/auth/decorators/roles.decorators';
 import type { FindByUIDParams } from './types/types';
 import type { Request } from 'express';
 
@@ -206,5 +207,23 @@ export class ProductController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.productService.remove(+id);
+  }
+
+  @Roles('ADMIN')
+  @Get('admin/reported-items')
+  getReportedItems(@Query() query: any) {
+    return this.productService.getReportedItems(query);
+  }
+
+  @Roles('ADMIN')
+  @Patch('admin/reported-items/:id/resolve')
+  resolveReportedItem(@Param('id') id: string) {
+    return this.productService.resolveReportedItem(+id);
+  }
+
+  @Roles('ADMIN')
+  @Delete('admin/reported-items/:id')
+  deleteReportedItem(@Param('id') id: string) {
+    return this.productService.deleteReportedItem(+id);
   }
 }

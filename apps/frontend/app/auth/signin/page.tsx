@@ -103,9 +103,17 @@ function LoginPageContent() {
         });
         await refreshSession();
 
+        console.log("session data: ", data);
         // Redirect to dashboard after a brief delay to show success message
         setTimeout(() => {
-          router.push(`${params.get('from') || '/dashboard'}`);
+          if (data.role === 'ADMIN') {
+            console.log("Role is admin", data.role)
+            router.push('/dashboard/admin');
+          } else {
+            
+            console.log("Role is admin", data.role)
+            router.push(`${params.get('from') || '/dashboard'}`);
+          }
         }, 1500);
         
       } else {

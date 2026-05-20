@@ -37,6 +37,7 @@ model Users {
   reviews_reviews_revieweridTousers     reviews[]        @relation("reviews_revieweridTousers")
   search_history                        search_history[]
   user_favorites                        user_favorites[]
+  reportedItems                         reported_items[]
 
   @@map("users")
 }
@@ -145,6 +146,7 @@ model product {
   category         category                 @relation(fields: [categoryId], references: [categoryId], onDelete: NoAction, onUpdate: NoAction, map: "fk_product_category")
   users            Users                    @relation(fields: [userId], references: [userId], onDelete: NoAction, onUpdate: NoAction, map: "fk_product_users")
   userFavorites    user_favorites[]
+  reportedItems    reported_items[]
 
   @@index([embedding])
 }
@@ -254,4 +256,18 @@ enum USER_STATUS {
   ACTIVE
   SUSPENDED
   DELETED
+}
+
+model reported_items {
+  reportId   Int       @id @default(autoincrement()) @map("reportid")
+  productId  Int       @map("productid")
+  reporterId Int       @map("reporterid")
+  reason     String    @db.VarChar(500)
+  status     String    @default("Pending") @db.VarChar(50)
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+
+  product  product @relation(fields: [productId], references: [productId], onDelete: Cascade)
+  reporter Users   @relation(fields: [reporterId], references: [userId], onDelete: Cascade)
+
+  @@map("reported_items")
 }

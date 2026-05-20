@@ -32,19 +32,50 @@ export class UsersService {
     });
   }
 
-  findAll() {
-    const user = this.prisma.users.findMany({
-      select: {
-        userId: true,
-        userName: true,
-        email: true,
-        role: true,
-        profilePicture: true,
-        isVerified: true,
-        userLocation: true,
-      },
-    });
-    return user;
+  async findAll(query: any = {}) {
+    const page = parseInt(query.page) || 1;
+    const limit = parseInt(query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const search = query.search || '';
+
+    const sortBy = query.sortBy || 'createdAt';
+    const order = query.order || 'desc';
+
+    const where = search ? {
+      OR: [
+        { userName: { contains: search, mode: 'insensitive' as any } },
+        { email: { contains: search, mode: 'insensitive' as any } },
+      ]
+    } : {};
+
+    const [users, total] = await Promise.all([
+      this.prisma.users.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { [sortBy]: order },
+        select: {
+          userId: true,
+          userName: true,
+          email: true,
+          role: true,
+          profilePicture: true,
+          isVerified: true,
+          userLocation: true,
+          status: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.users.count({ where })
+    ]);
+
+    return {
+      data: users,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
+    };
   }
 
   findOne(id: number) {
@@ -287,5 +318,26 @@ export class UsersService {
       itemsBought,
       positiveReviews,
     }
+  }
+
+  async getAdminStats() {
+    const [totalUsers, activeListings, totalSales, totalPurchases] = await Promise.all([
+      this.prisma.users.count(),
+      this.prisma.product.count({ where: { status: 'active' } }),
+      this.prisma.exchanges.aggregate({
+        where: { status: 'completed', exchangeType: 'sale' },
+        _sum: { agreedPrice: true },
+      }),
+      this.prisma.exchanges.count({
+        where: { status: 'completed', exchangeType: 'sale' },
+      }),
+    ]);
+
+    return {
+      totalUsers,
+      activeListings,
+      totalSales: totalSales._sum.agreedPrice || 0,
+      totalPurchases,
+    };
   }
 }

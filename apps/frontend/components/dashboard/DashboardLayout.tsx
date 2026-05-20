@@ -28,10 +28,10 @@ export default function DashboardLayout({
   return (
     <div className="h-screen bg-linear-to-br from-eco-50 to-eco-blue-50 p-4">
       <div className="max-w-7xl mx-auto">
-        <WelcomeHeader 
+        {/* <WelcomeHeader 
           userName={userName} 
           unreadNotifications={stats.unreadMessages} 
-        />
+        /> */}
         
         <QuickStats stats={stats} />
         

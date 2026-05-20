@@ -1,8 +1,12 @@
+"use client";
 import { Users, Package, ShoppingBag, DollarSign } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useAuthFetch } from "@/context/useAuthFetch";
+import { BACKEND_URL } from "@/lib/constants";
 
 interface StatCardProps {
   title: string;
-  value: string;
+  value: string | number;
   change: string;
   icon: React.ElementType;
   trend: "up" | "down" | "neutral";
@@ -37,34 +41,66 @@ const StatCard = ({ title, value, change, icon: Icon, trend }: StatCardProps) =>
 );
 
 export default function AdminStats() {
+  const authFetch = useAuthFetch();
+  const [statsData, setStatsData] = useState({
+    totalUsers: 0,
+    activeListings: 0,
+    totalSales: 0,
+    totalPurchases: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!authFetch) return;
+      try {
+        const res = await authFetch(`${BACKEND_URL}/users/admin/stats`);
+        if (res.ok) {
+          const data = await res.json();
+          setStatsData({
+            totalUsers: data.totalUsers || 0,
+            activeListings: data.activeListings || 0,
+            totalSales: data.totalSales || 0,
+            totalPurchases: data.totalPurchases || 0,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to fetch admin stats:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, [authFetch]);
+
   const stats = [
     {
       title: "Total Users",
-      value: "1,234",
-      change: "+12%",
+      value: loading ? "..." : statsData.totalUsers.toLocaleString(),
+      change: "+0%",
       icon: Users,
-      trend: "up" as const,
+      trend: "neutral" as const,
     },
     {
       title: "Active Listings",
-      value: "856",
-      change: "+5%",
+      value: loading ? "..." : statsData.activeListings.toLocaleString(),
+      change: "+0%",
       icon: Package,
-      trend: "up" as const,
+      trend: "neutral" as const,
     },
     {
       title: "Total Sales",
-      value: "Rs 45,200",
-      change: "+18%",
+      value: loading ? "..." : `Rs ${statsData.totalSales.toLocaleString()}`,
+      change: "+0%",
       icon: DollarSign,
-      trend: "up" as const,
+      trend: "neutral" as const,
     },
     {
         title: "Total Purchases",
-        value: "342",
-        change: "-2%",
+        value: loading ? "..." : statsData.totalPurchases.toLocaleString(),
+        change: "0%",
         icon: ShoppingBag,
-        trend: "down" as const,
+        trend: "neutral" as const,
     }
   ];
 

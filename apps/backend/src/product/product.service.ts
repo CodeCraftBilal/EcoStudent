@@ -761,4 +761,55 @@ export class ProductService {
       );
     }
   }
+
+  async getReportedItems(query: any = {}) {
+    const page = parseInt(query.page) || 1;
+    const limit = parseInt(query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const [reports, total] = await Promise.all([
+      this.prisma.reported_items.findMany({
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          product: {
+            select: { title: true }
+          },
+          reporter: {
+            select: { userName: true }
+          }
+        }
+      }),
+      this.prisma.reported_items.count()
+    ]);
+
+    return {
+      data: reports.map(r => ({
+        id: r.reportId,
+        item: r.product?.title || 'Unknown Product',
+        reportedBy: r.reporter?.userName || 'Unknown User',
+        reason: r.reason,
+        date: r.createdAt ? r.createdAt.toISOString().split('T')[0] : 'Unknown',
+        status: r.status
+      })),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
+    };
+  }
+
+  async resolveReportedItem(id: number) {
+    return this.prisma.reported_items.update({
+      where: { reportId: id },
+      data: { status: 'Resolved' }
+    });
+  }
+
+  async deleteReportedItem(id: number) {
+    return this.prisma.reported_items.delete({
+      where: { reportId: id }
+    });
+  }
 }
