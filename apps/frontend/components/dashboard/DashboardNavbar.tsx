@@ -119,7 +119,7 @@ export default function DashboardNavbar() {
           {/* Left Section - Logo & Navigation */}
           <div className="flex items-center space-x-8">
             {/* Logo */}
-            <Link href="/dashboard" className="flex items-center space-x-2">
+            <Link href={session?.role == "ADMIN" ? "/dashboard/admin" : "/dashboard"} className="flex items-center space-x-2">
               <Image src={"/logo.png"} alt="EcoStudent" width={50} height={50} />
               <div>
                 <span className="text-xl font-bold text-gray-900">
