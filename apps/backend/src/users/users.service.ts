@@ -340,4 +340,82 @@ export class UsersService {
       totalPurchases,
     };
   }
+
+  async getAdminAnalytics() {
+    // 1. User & Product Growth (Last 7 months)
+    const months = Array.from({length: 7}, (_, i) => {
+      const d = new Date();
+      d.setMonth(d.getMonth() - (6 - i));
+      return { month: d.getMonth() + 1, year: d.getFullYear(), name: d.toLocaleString('en-US', { month: 'short' }) };
+    });
+
+    const usersCounts: any[] = await this.prisma.$queryRaw`
+      SELECT EXTRACT(MONTH FROM created_at) as month, EXTRACT(YEAR FROM created_at) as year, COUNT(*)::int as count
+      FROM users
+      WHERE created_at >= NOW() - INTERVAL '6 months'
+      GROUP BY EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at)
+    `;
+
+    const productsCounts: any[] = await this.prisma.$queryRaw`
+      SELECT EXTRACT(MONTH FROM created_at) as month, EXTRACT(YEAR FROM created_at) as year, COUNT(*)::int as count
+      FROM product
+      WHERE created_at >= NOW() - INTERVAL '6 months'
+      GROUP BY EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at)
+    `;
+
+    const userActivityData = months.map(m => {
+      const u = usersCounts.find(uc => Number(uc.month) === m.month && Number(uc.year) === m.year);
+      const p = productsCounts.find(pc => Number(pc.month) === m.month && Number(pc.year) === m.year);
+      return {
+        name: m.name,
+        users: u ? u.count : 0,
+        items: p ? p.count : 0
+      };
+    });
+
+    // 2. Weekly Revenue (Last 7 days, completed sales only)
+    const days = Array.from({length: 7}, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      return { day: d.getDate(), month: d.getMonth() + 1, year: d.getFullYear(), name: d.toLocaleString('en-US', { weekday: 'short' }) };
+    });
+
+    const revenueCounts: any[] = await this.prisma.$queryRaw`
+      SELECT EXTRACT(DAY FROM completed_at) as day, EXTRACT(MONTH FROM completed_at) as month, EXTRACT(YEAR FROM completed_at) as year, SUM(agreedprice)::int as sales
+      FROM exchanges
+      WHERE status = 'completed' AND exchangetype = 'sale' AND completed_at >= NOW() - INTERVAL '6 days'
+      GROUP BY EXTRACT(YEAR FROM completed_at), EXTRACT(MONTH FROM completed_at), EXTRACT(DAY FROM completed_at)
+    `;
+
+    const salesData = days.map(d => {
+      const r = revenueCounts.find(rc => Number(rc.day) === d.day && Number(rc.month) === d.month && Number(rc.year) === d.year);
+      return {
+        name: d.name,
+        sales: r ? r.sales : 0
+      };
+    });
+
+    // 3. Category Ratios
+    const categories = await this.prisma.category.findMany({
+      select: {
+        categoryName: true,
+        _count: {
+          select: { product: true }
+        }
+      }
+    });
+    
+    const categoryData = categories
+      .map(c => ({
+        name: c.categoryName,
+        value: c._count.product
+      }))
+      .filter(c => c.value > 0);
+
+    return {
+      userActivityData,
+      salesData,
+      categoryData
+    };
+  }
 }

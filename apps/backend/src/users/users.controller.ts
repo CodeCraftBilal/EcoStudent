@@ -34,6 +34,12 @@ export class UsersController {
     return this.usersService.getAdminStats();
   }
 
+  @Roles('ADMIN')
+  @Get('admin/analytics')
+  getAdminAnalytics() {
+    return this.usersService.getAdminAnalytics();
+  }
+
   @Post('updatelocation')
   updateUserLocation(@Body() body: UpdateUserDto, @Req() req) {
     console.log('udpateing user location')
