@@ -3,6 +3,7 @@ import { Users, Package, ShoppingBag, DollarSign } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuthFetch } from "@/context/useAuthFetch";
 import { BACKEND_URL } from "@/lib/constants";
+import { authFetch } from "@/lib/authFetch";
 
 interface StatCardProps {
   title: string;
@@ -41,7 +42,6 @@ const StatCard = ({ title, value, change, icon: Icon, trend }: StatCardProps) =>
 );
 
 export default function AdminStats() {
-  const authFetch = useAuthFetch();
   const [statsData, setStatsData] = useState({
     totalUsers: 0,
     activeListings: 0,
@@ -52,7 +52,6 @@ export default function AdminStats() {
 
   useEffect(() => {
     const fetchStats = async () => {
-      if (!authFetch) return;
       try {
         const res = await authFetch(`${BACKEND_URL}/users/admin/stats`);
         if (res.ok) {
@@ -71,7 +70,7 @@ export default function AdminStats() {
       }
     };
     fetchStats();
-  }, [authFetch]);
+  }, []);
 
   const stats = [
     {

@@ -2,8 +2,8 @@
 
 import { Eye, Trash2, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useAuthFetch } from "@/context/useAuthFetch";
 import { BACKEND_URL } from "@/lib/constants";
+import { authFetch } from "@/lib/authFetch";
 
 interface Report {
   id: number;
@@ -15,7 +15,6 @@ interface Report {
 }
 
 export default function ReportedItemsTable() {
-  const authFetch = useAuthFetch();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -24,7 +23,6 @@ export default function ReportedItemsTable() {
   const [totalPages, setTotalPages] = useState(1);
 
   const fetchReports = async () => {
-    if (!authFetch) return;
     setLoading(true);
     try {
       const res = await authFetch(`${BACKEND_URL}/product/admin/reported-items?page=${page}&limit=${limit}`);
