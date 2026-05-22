@@ -18,7 +18,7 @@ const prisma = new PrismaClient({adapter});
 async function main() {
   // await seedCategories(prisma);
   // await seedUsers(prisma, 20);
-  // await updateLocation(prisma, 33.7233, 73.0435);
+  await updateLocation(prisma, 32.593929, 71.560537);
   // await seedProducts(prisma);
   // await seedCustomProducts(prisma);
   // await seedChats(prisma);
@@ -26,7 +26,7 @@ async function main() {
   // await seedExchanges(prisma);
   // await seedReviews(prisma);
   // await seedOneChat(prisma, 111)
-  await generateAndStoreEmbeddings(prisma);
+  // await generateAndStoreEmbeddings(prisma);
 }
 
 main()
