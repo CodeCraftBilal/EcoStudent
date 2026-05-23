@@ -32,6 +32,8 @@ export class AuthService {
         user: {
           id: user.userId,
           name: user.userName,
+          email: user.email,
+          role: user.role,
           tokenVersion: user.tokenversion
         },
         error: false,
