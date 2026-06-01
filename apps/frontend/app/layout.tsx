@@ -7,6 +7,7 @@ import SessionProvider from "@/context/useSession";
 import InfiniteScrollProvider from "@/providers/InfiniteScrollProvider";
 import { SocketProvider } from "@/context/useSocket";
 import { NotificationProvider } from "@/context/useNotification";
+import SessionWrapter from "@/components/SessionWrapter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -52,6 +53,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <SessionProvider>
+          <SessionWrapter>
           <SocketProvider>
             <NotificationProvider>
 
@@ -62,6 +64,7 @@ export default function RootLayout({
             </InfiniteScrollProvider>
             </NotificationProvider>
           </SocketProvider>
+          </SessionWrapter>
         </SessionProvider>
       </body>
     </html>

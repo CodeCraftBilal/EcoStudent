@@ -47,13 +47,14 @@ export class AuthController {
   @UseGuards(LocalAuthGuard)
   @Post('signin')
   async login(@Request() req, @Res({ passthrough: true }) res: Response) {
+    console.log("req recieved")
     const user = req.user;
     const tokens = await this.authService.login(
       req.user.id,
       req.user.name,
       req.user.tokenVersion,
     );
-
+    console.log("Sending login response, " , tokens)
     return { user, tokens };
   }
 

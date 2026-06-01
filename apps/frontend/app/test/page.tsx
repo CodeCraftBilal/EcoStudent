@@ -1,27 +1,30 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import GoogleMap from "@/components/maps/GoogleMap";
+import { useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { LoadingSpinner } from "@/components/Loading";
 
 const page = () => {
-  const mapRef = useRef<HTMLDivElement>(null);
-
+  const session = useSession();
   useEffect(() => {
-    
-  }, [])
-  
+    console.log(session);
+  }, [session, session.status]);
+
   return (
     <div className="w-96 h-96">
-      <GoogleMap 
-        isOpen={true}
-        latitude={32.4799}
-        longitude={74.34}
-        locationName="rokhri"
-        address="rokhri more"
-        selectable={true}
-        onClose={() => {console.log('close')}}
-        onLocationSelect={() => console.log('location ')}
-      />
+      <div className="border-2 border-black">
+        {session.status == 'loading' ? (
+          <LoadingSpinner />
+        ) : session.status == 'authenticated' ? (
+          <div>
+            <div>{session.data?.user.name}</div>
+            <div>{session.data?.user.email}</div>
+          </div>
+          ) : (
+            <div>You are not loggedIn</div>
+          ) 
+        }
+      </div>
     </div>
   );
 };

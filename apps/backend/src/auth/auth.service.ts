@@ -53,6 +53,7 @@ export class AuthService {
     const user = await this.usersService.findByEmail(email);
     if (!user || !user.hashedPassword) throw new UnauthorizedException();
 
+    console.log("validating in local strategy");
     const isPasswordMatched = await verify(user.hashedPassword, password);
 
     if (isPasswordMatched) {
