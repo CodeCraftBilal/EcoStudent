@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Leaf,
   Menu,
   X,
   Home,
@@ -10,7 +9,6 @@ import {
   Bell,
   Plus,
   ShoppingBasket,
-  Info,
   MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -21,7 +19,6 @@ import { useSession } from "@/context/useSession";
 import { getUserLocation } from "@/lib/location";
 import Image from "next/image";
 import ProfileDropDown from "./ProfileDropDown";
-import { InfoDialog } from "../ui/dialogBoxes/Pre-configuredDialog";
 import { useNotification } from "@/context/useNotification";
 
 export default function DashboardNavbar() {
@@ -50,23 +47,28 @@ export default function DashboardNavbar() {
     getUserLocation();
   }, []);
 
+  useEffect(() => {
+    console.log("session: ", session)
+    if(!session && !isLoading) {
+      router.push("/auth/signin")
+    }
+  }, [session, isLoading])
+  
+
   const dashboardLinks = [
     {
       name: "My Listings",
       href: "/dashboard/listings",
-      // icon: Package,
       description: "Manage items",
     },
     {
       name: "Messages",
       href: "/dashboard/chat",
-      // icon: MessageCircle,
       description: "Chats",
     },
     {
       name: "Favorites",
       href: "/dashboard/favorites",
-      // icon: User,
       description: "Account settings",
     },
     {
@@ -88,29 +90,6 @@ export default function DashboardNavbar() {
     setIsMobileMenuOpen(false);
     setIsProfileDropdownOpen(false);
   };
-
-  // session expiry dialog
-  const handleClose = () => {
-    router.push(`/auth/signin?from=${pathname}`);
-  };
-
-  if (!isLoading && !session) {
-    return (
-      <InfoDialog
-        description="Your Session is Expired. Signin again."
-        title="Session"
-        isOpen={true}
-        onClose={handleClose}
-        buttons={[
-          {
-            text: "Signin",
-            onClick: handleClose,
-            variant: "outline",
-          },
-        ]}
-      />
-    );
-  }
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -267,7 +246,6 @@ export default function DashboardNavbar() {
 
               {/* Profile Dropdown Menu */}
               {isProfileDropdownOpen && (
-                // <ProfileDropDown session={session} closeAllMenus={closeAllMenus}, handleLogout={handleLogout} />
                 <ProfileDropDown closeAllMenus={closeAllMenus} />
               )}
             </div>
