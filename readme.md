@@ -1,149 +1,122 @@
-pages
-1. home page
-2. shop page
-3. product view page
-4. login page
-5. signup page
-6. chat page
-7. dashobrad page
-    i. List Item
-    ii. show listed items 
-8. how it works
-9. about us
-10. contact
-
-
-Ecostudent 🌱
+# 🌱 EcoStudent
 
 A location-aware, AI-powered web platform for students to buy, sell, exchange, or donate books, uniforms, and educational items.
 
-🚀 Quick start
+## 🚀 Overview
 
-Clone, install, and run locally:
+EcoStudent makes it easier for students to connect with others nearby to find or offer educational resources. The platform utilizes AI for intelligent categorization and provides a secure, interactive environment for student exchanges.
 
-git clone https://github.com/<your-org>/ecostudent.git
-cd ecostudent
+## 🛠️ Tech Stack
 
-# frontend
-cd frontend
-npm install
-npm run dev    # http://localhost:3000
+EcoStudent is structured as a **Monorepo** using [Turborepo](https://turbo.build/).
 
-# backend (new terminal)
-cd ../backend
-npm install
-npm run dev    # http://localhost:8000
+- **Frontend (`apps/frontend`)**: Built with [Next.js](https://nextjs.org/) (App Router), React 19, Tailwind CSS 4, and Framer Motion for beautiful, responsive UI. Uses MapLibre GL for location features and Socket.io for real-time chat.
+- **Backend (`apps/backend`)**: A robust [NestJS](https://nestjs.com/) REST API. Uses Prisma as the ORM with a PostgreSQL database. Features Passport.js for authentication (JWT, Local, Google OAuth), Google Cloud Storage for media, and Socket.io for real-time communication.
+- **AI Integration (`apps/ai`)**: Incorporates AI features (such as Google GenAI) for smart recommendations and categorizations.
 
+## 📁 Project Structure
 
-Create a .env in both frontend and backend using the example files:
+```text
+ecostudent/
+├── apps/
+│   ├── ai/            # AI services and scripts
+│   ├── backend/       # NestJS backend application
+│   └── frontend/      # Next.js frontend application
+├── packages/
+│   ├── eslint-config/ # Shared ESLint configurations
+│   ├── shared/        # Shared code/types across apps
+│   ├── typescript-config/ # Shared tsconfig
+│   └── ui/            # Shared UI components
+├── seed/              # Database seeding scripts
+└── package.json       # Root package.json with Turbo scripts
+```
 
-cp .env.example .env
+## 🧩 Features
 
+- **✅ User Authentication**: Secure login, signup, and role management (Local + OAuth).
+- **📚 Item Listing**: Easily list books, uniforms, and other educational materials.
+- **🧭 Location-Based Search**: Find listings near your location using integrated maps.
+- **💬 Real-Time Chat**: Negotiate and connect instantly with Socket.io.
+- **🧠 AI Recommendations**: Smart categorization and AI-assisted item features.
+- **💳 Secure Payments**: Integrated payment gateways (e.g., JazzCash, Easypaisa).
+- **⭐ Ratings & Feedback**: Build trust within the student community.
 
-Fill in DB_URL, JWT_SECRET, GOOGLE_MAPS_API_KEY, JAZZCASH_* and EASYPAY_* keys.
+## 🚦 Getting Started
 
-🧩 Features (Interactive)
+### Prerequisites
 
-✅ User auth (signup / login / roles)
+Ensure you have the following installed:
+- [Node.js](https://nodejs.org/) (v18 or higher)
+- [npm](https://www.npmjs.com/) (v11+ recommended)
+- PostgreSQL (running locally or accessible via URL)
 
-📚 Item listing: book, uniform, other educational items
+### Installation
 
-🧭 Location-based search & nearby detection
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/codecraftbilal/ecostudent.git
+   cd ecostudent
+   ```
 
-🧠 AI: image categorization & recommendations (TensorFlow / HuggingFace)
+2. **Install dependencies:**
+   Run the following from the root directory to install dependencies for all apps and packages:
+   ```bash
+   npm install
+   ```
 
-💬 Real-time chat & voice (Socket.io)
+3. **Set up Environment Variables:**
+   - Create a `.env` file in `apps/backend` (copy from `.env.example` if available). You'll need to set your `DATABASE_URL`, `JWT_SECRET`, and Google/payment API keys.
+   - Create a `.env.local` file in `apps/frontend` with necessary frontend environment variables (like API URL and Google Maps/MapLibre keys).
 
-💳 Secure payments (JazzCash, Easypaisa)
+4. **Database Setup:**
+   - From the `apps/backend` directory, apply Prisma migrations and generate the client:
+     ```bash
+     cd apps/backend
+     npx prisma migrate dev
+     ```
+   - (Optional) Seed the database:
+     ```bash
+     npm run db:seed
+     ```
 
-⭐ Ratings & feedback
+### Running Locally
 
-🔧 Admin panel (moderation, analytics)
+Thanks to Turborepo, you can start the entire stack with a single command from the root directory:
 
-🧪 Try the demo (locally interactive)
+```bash
+npm run dev
+```
 
-Open the frontend and use the sample account below:
+This will concurrently start:
+- Frontend on [http://localhost:3000](http://localhost:3000)
+- Backend on [http://localhost:8000](http://localhost:8000) (or whichever port is configured)
 
-Email: demo@ecostudent.test
-Password: DemoPass123
+## 🛠️ Available Scripts
 
+From the root of the project, you can run the following Turbo commands:
 
-Or create a new account and list an item. Use the “Nearby” filter to find listings within a radius.
+- `npm run dev` — Starts all applications in development mode.
+- `npm run build` — Builds all apps and packages.
+- `npm run lint` — Runs ESLint across the codebase.
+- `npm run format` — Formats all code using Prettier.
+- `npm run check-types` — Runs TypeScript compiler checks.
 
-📁 Project structure
-/ecostudent
-├─ frontend/      # Next.js + Tailwind
-├─ backend/       # NestJS + Prisma + PostgreSQL
-├─ ai/            # Models + training scripts (TensorFlow / HuggingFace)
-├─ infra/         # Deployment scripts, nginx, docker-compose
-└─ docs/          # Design docs, SRS, diagrams
+## ♻️ How to Contribute
 
-🛠️ Scripts & useful commands
+1. **Fork the repo**
+2. **Create a branch**: `git checkout -b feat/your-feature-name`
+3. **Make your changes** and ensure they follow the formatting guidelines (`npm run format`)
+4. **Test your code**: Make sure the app builds and lints successfully.
+5. **Open a Pull Request** with a descriptive title and details.
 
-From project root:
+*Please follow the conventional commit messages format: `type(scope): description` (e.g., `feat(auth): add google login`).*
 
-npm run lint — run linters
+## 🧾 License
 
-npm run test — run tests (frontend/backend)
+MIT License. See [LICENSE](LICENSE) for details.
 
-docker-compose up — run full stack locally with DB & services
+## ✉️ Contact
 
-prisma migrate dev — apply DB migrations (backend)
-
-👥 Invite collaborators / add a team (hint)
-
-To invite a collaborator:
-
-Go to your repository → Settings → Manage access → Invite a collaborator.
-
-Enter GitHub username/email and send invite.
-
-To add a team (Organization):
-
-Org → Teams → select team → Repositories → Add repository → set permission.
-
-♻️ How to contribute (interactive checklist)
-
-Fork the repo ✅
-
-Create a branch: git checkout -b feat/your-feature ✅
-
-Run tests & lint locally ✅
-
-Open a Pull Request with description and screenshots ✅
-
-Please follow the commit message convention: type(scope): short description (e.g., feat(auth): add refresh token).
-
-🔐 Security & env
-
-Keep secrets in .env. Do not commit API keys or credentials. Use GitHub Secrets for CI/CD.
-
-📦 Deployment
-
-We recommend:
-
-Frontend: Vercel (automatic from main)
-
-Backend: VPS or cloud server (Docker / Docker Compose)
-
-Storage: Google Cloud Storage or S3
-
-DB: Managed PostgreSQL (or Docker Postgres for dev)
-
-📚 Resources & links
-
-Proposal / docs: docs/Proposal.pdf
-
-Figma designs: (link to your Figma project)
-
-API docs: backend/docs/swagger.yaml (auto-generated)
-
-🧾 License
-
-MIT — see LICENSE.
-
-✉️ Contact
-
-Maintainer: Muhammad Bilal Khan
-Email: bilalkhan751150@gmail.com
-Repo: https://github.com/codecraftbilal/ecostudent
+- **Maintainer**: Muhammad Bilal Khan
+- **Email**: [bilalkhan751150@gmail.com](mailto:bilalkhan751150@gmail.com)
+- **Repository**: [codecraftbilal/ecostudent](https://github.com/codecraftbilal/ecostudent)
